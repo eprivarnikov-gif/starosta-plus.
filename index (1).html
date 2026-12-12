@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17243a">
+<title>СТАРОСТА+</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3f6fb;--ink:#18243a;--muted:#718096;--blue:#397fe8;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:520px;margin:auto;min-height:100vh;padding:20px 16px 92px}
+header{background:linear-gradient(135deg,#17243a,#294a78);color:#fff;padding:22px;border-radius:24px;margin-bottom:18px}
+.brand{font-size:13px;letter-spacing:2px;opacity:.8;font-weight:700}.hello{font-size:26px;font-weight:800;margin:10px 0 4px}.sub{font-size:14px;opacity:.78}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 5px 20px #1d35570b}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+input{width:100%;padding:15px;border:1px solid #dce4ef;border-radius:13px;font-size:17px;outline:none;margin:8px 0 12px;text-align:center;letter-spacing:2px}
+button{border:0;border-radius:14px;padding:14px 16px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;width:100%;cursor:pointer}
+button.secondary{background:#edf3ff;color:#2868c7}
+.hidden{display:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:18px;padding:18px 14px;min-height:105px;box-shadow:0 5px 20px #1d35570b;cursor:pointer}
+.tile .emoji{font-size:25px}.tile b{display:block;margin-top:10px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f6}.row:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);display:flex;justify-content:center;border-top:1px solid #e7edf5;padding:10px 8px calc(10px + env(safe-area-inset-bottom));}
+nav button{width:auto;flex:1;max-width:110px;background:transparent;color:#65748b;padding:8px 3px;font-size:11px}
+nav button.active{color:#276ed0;background:#edf4ff}
+.small{font-size:12px;color:var(--muted);line-height:1.45}.tag{display:inline-block;background:#eaf2ff;color:#2868c7;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.notice{background:#fff8e8;border:1px solid #f3dfae;border-radius:14px;padding:12px;font-size:12px;color:#795c1d;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">СТУДЕНЧЕСКОЕ УПРАВЛЕНИЕ</div>
+ <div class="hello">СТАРОСТА+</div>
+ <div class="sub" id="groupLine">Всё важное о вашей группе — в одном месте</div>
+</header>
+
+<section id="login">
+ <div class="card">
+  <span class="tag">ВХОД В ГРУППУ</span>
+  <h2 style="margin-top:14px">Введите код доступа</h2>
+  <div class="muted">Код выдаёт староста вашей группы.</div>
+  <input id="accessCode" placeholder="Например, STUDENT01" autocomplete="off">
+  <button onclick="login()">Войти в приложение</button>
+  <div id="error" class="small" style="color:#c0392b;margin-top:10px"></div>
+  <div class="notice">Демонстрационный режим: тестовые коды работают только на этом устройстве. Для общей работы группы потребуется подключить сервер.</div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <div id="home">
+  <div class="card">
+   <div class="muted">ВАША ГРУППА</div><h2 id="groupName">Учебная группа</h2>
+   <div class="muted" id="roleName">Участник группы</div>
+  </div>
+  <div class="grid">
+   <div class="tile" onclick="showPage('schedule')"><div class="emoji">📅</div><b>Расписание</b></div>
+   <div class="tile" onclick="showPage('attendance')"><div class="emoji">☑️</div><b>Посещаемость</b></div>
+   <div class="tile" onclick="showPage('news')"><div class="emoji">📢</div><b>Объявления</b></div>
+   <div class="tile" onclick="showPage('tasks')"><div class="emoji">📝</div><b>Задачи</b></div>
+  </div>
+ </div>
+ <div id="schedule" class="hidden page card"><h2>📅 Расписание</h2><div class="row"><span>Понедельник</span><b>По расписанию</b></div><div class="row"><span>Вторник</span><b>По расписанию</b></div><div class="row"><span>Среда</span><b>По расписанию</b></div><p class="small">Здесь будет отображаться актуальное расписание вашей группы.</p></div>
+ <div id="attendance" class="hidden page card"><h2>☑️ Посещаемость</h2><p class="muted">Информация о посещаемости группы.</p><div class="row"><span>Текущая неделя</span><b>Нет отметок</b></div></div>
+ <div id="news" class="hidden page card"><h2>📢 Объявления</h2><div class="row"><span>Добро пожаловать в СТАРОСТА+!</span><span class="tag">Новое</span></div><p class="small">Важные сообщения старосты будут появляться здесь.</p></div>
+ <div id="tasks" class="hidden page card"><h2>📝 Задачи</h2><div class="row"><span>Проверить объявления группы</span><span class="tag">Пример</span></div><p class="small">Здесь будут задания и напоминания.</p></div>
+ <div id="profile" class="hidden page card"><h2>👤 Профиль</h2><div class="row"><span>Имя</span><b id="userName">Участник</b></div><div class="row"><span>Роль</span><b id="userRole">Студент</b></div><button class="secondary" onclick="logout()">Выйти из группы</button></div>
+</section>
+</div>
+<nav id="nav" class="hidden">
+ <button class="active" onclick="showPage('home',this)">⌂<br>Главная</button>
+ <button onclick="showPage('schedule',this)">▦<br>Расписание</button>
+ <button onclick="showPage('attendance',this)">✓<br>Посещаемость</button>
+ <button onclick="showPage('news',this)">▤<br>Объявления</button>
+ <button onclick="showPage('profile',this)">●<br>Профиль</button>
+</nav>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const demoCodes={ADMIN31:{role:'Староста',name:'Староста группы'},STUDENT01:{role:'Студент',name:'Студент 1'},STUDENT02:{role:'Студент',name:'Студент 2'},STUDENT03:{role:'Студент',name:'Студент 3'}};
+function login(){
+ const code=document.getElementById('accessCode').value.trim().toUpperCase();
+ const user=demoCodes[code]; const err=document.getElementById('error');
+ if(!user){err.textContent='Код не найден. Проверьте его у старосты.';return;}
+ err.textContent='';document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');document.getElementById('nav').classList.remove('hidden');
+ document.getElementById('groupName').textContent='Демонстрационная группа';
+ document.getElementById('groupLine').textContent='Вы вошли в учебную группу';
+ document.getElementById('roleName').textContent=user.role;
+ document.getElementById('userName').textContent=user.name;document.getElementById('userRole').textContent=user.role;
+ showPage('home');
+}
+function showPage(id,btn){
+ document.getElementById('home').classList.toggle('hidden',id!=='home');
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ if(id!=='home')document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');
+ else if(id==='home')document.querySelector('nav button').classList.add('active');
+}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('nav').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('accessCode').value='';}
+</script>
+</body></html>
